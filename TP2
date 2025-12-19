@@ -1,0 +1,29 @@
+import hashlib
+import json
+
+
+class Block:
+    def __init__(self, index, timestamp, data, previous_hash=''):
+        self.index = index
+        self.timestamp = timestamp
+        self.data = data
+        self.previous_hash = previous_hash
+
+        # Appelle la fonction de hachage lors de l'initialisation
+        self.hash = self.create_hash()
+
+    def create_hash(self):
+        # Concatène les attributs du bloc en une seule chaîne
+        block_string = f"{self.index}{self.previous_hash}{self.timestamp}{self.data}".encode()
+
+        # Calcule et retourne le hachage SHA-256
+        return hashlib.sha256(block_string).hexdigest()
+
+
+blockchain = []
+
+blockchain.append(Block(0, "2025-10-12", "Bloc de genèse", "0"))
+blockchain.append(Block(1, "2025-10-12", "Alice envoie 5 BTC", blockchain[-1].hash))
+blockchain.append(Block(2, "2025-10-12", "Bob envoie 3 BTC", blockchain[-1].hash))
+
+print(json.dumps([b.__dict__ for b in blockchain], indent=4))

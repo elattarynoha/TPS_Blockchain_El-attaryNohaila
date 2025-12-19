@@ -1,0 +1,71 @@
+import hashlib
+
+
+class Block:
+    def __init__(self, index, timestamp, data, previous_hash=''):
+        self.index = index
+        self.timestamp = timestamp
+        self.data = data
+        self.previous_hash = previous_hash
+
+        # Nouvelle variable nonce
+        self.nonce = 0
+
+        # Hash initial
+        self.hash = self.create_hash()
+
+    def create_hash(self):
+        # Inclut le nonce dans le calcul du hash
+        block_string = (
+            f"{self.index}{self.previous_hash}"
+            f"{self.timestamp}{self.data}{self.nonce}"
+        ).encode()
+
+        return hashlib.sha256(block_string).hexdigest()
+
+    def mine_block(self, difficulty):
+        # Tente des nonces jusqu'à ce que le hash commence par '0' * difficulty
+        target = '0' * difficulty
+
+        while self.hash[:difficulty] != target:
+            self.nonce += 1
+            self.hash = self.create_hash()
+
+        print(f"Bloc miné ! Nonce final : {self.nonce}, Hash : {self.hash}")
+
+
+class Blockchain:
+    def __init__(self):
+        # Niveau de difficulté : nombre de zéros requis
+        self.difficulty = 4
+        self.chain = [self.create_genesis_block()]
+
+    def create_genesis_block(self):
+        # Bloc de genèse avec hash précédent "0"
+        return Block(0, "2025-10-12", "Bloc de genèse", "0")
+
+    def get_last_block(self):
+        return self.chain[-1]
+
+    def add_block(self, new_block):
+        new_block.previous_hash = self.get_last_block().hash
+
+        # Miner le bloc avant de l'ajouter
+        new_block.mine_block(self.difficulty)
+
+        self.chain.append(new_block)
+
+    def is_chain_valid(self):
+        for i in range(1, len(self.chain)):
+            current = self.chain[i]
+            prev = self.chain[i - 1]
+
+            # Vérifier l'intégrité du hash
+            if current.hash != current.create_hash():
+                return False
+
+            # Vérifier le lien avec le bloc précédent
+            if current.previous_hash != prev.hash:
+                return False
+
+        return True
